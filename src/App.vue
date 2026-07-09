@@ -1,7 +1,7 @@
 <script setup lang="ts">
-  import login from './pages/LoginPage.vue'
+import { RouterView } from 'vue-router'
 </script>
 
 <template>
-  <login/>
+  <RouterView/>
 </template>

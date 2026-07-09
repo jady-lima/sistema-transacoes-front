@@ -46,9 +46,12 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { login } from '../services/authService'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { faArrowRightToBracket } from '@fortawesome/free-solid-svg-icons'
+
+const router = useRouter()
 
 const email = ref('')
 const password = ref('')
@@ -65,9 +68,19 @@ async function handleLogin() {
             password: password.value
         })
 
-        if (response.token) {
-            localStorage.setItem('token', response.token)
+        if (response.access_token) {
+            localStorage.setItem('token', response.access_token)
         }
+
+        if (response.user) {
+            localStorage.setItem('user', JSON.stringify(response.user))
+        }
+
+        if (response.user.role === 'cliente') {
+            await router.push('/cliente/home')
+            return
+        } 
+
     } catch (error) {
         if (error instanceof Error) {
             errorMessage.value = error.message
