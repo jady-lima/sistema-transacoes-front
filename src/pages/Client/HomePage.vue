@@ -58,10 +58,25 @@
                 </p>
             </div>
         </div>
+
+        <div v-else class="bg-white rounded-lg shadow-sm p-5 border border-slate-200">
+            <h3 class="text-lg font-semibold text-gray-700 mb-4">
+                Nova conta
+            </h3>
+
+            <div class="flex flex-col gap-3">
+                <button 
+                    @click="novaConta"
+                    class="w-full bg-green-600 text-white text-sm rounded-md p-2 hover:bg-green-700"
+                >
+                    Criar conta
+                </button>
+            </div>
+        </div>
       </section>
 
-      <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div v-if="user?.is_client" class="lg:col-span-2 bg-white rounded-lg shadow-sm p-5 border border-slate-200">
+      <section v-if="user?.is_client" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 bg-white rounded-lg shadow-sm p-5 border border-slate-200">
             <div class="flex justify-between items-center mb-4">
                 <h3 class="text-lg font-semibold text-gray-700">
                     Histórico de transações
@@ -106,15 +121,10 @@
 
             <div class="flex flex-col gap-3">
                 <button 
-                    v-if="user?.is_client" 
                     class="w-full bg-blue-600 text-white text-sm rounded-md p-2 hover:bg-blue-700"
                     @click="novaTransacao"
                 >
                     Nova transação
-                </button>
-
-                <button v-if="!user?.is_client" class="w-full bg-green-600 text-white text-sm rounded-md p-2 hover:bg-green-700">
-                    Criar conta
                 </button>
             </div>
         </div>
@@ -197,5 +207,9 @@ function formatDate(date: string) {
 
 function novaTransacao() {
     router.push('/cliente/nova-transacao')
+}
+
+function novaConta() {
+    router.push('/cliente/nova-conta')
 }
 </script>

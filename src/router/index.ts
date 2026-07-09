@@ -3,6 +3,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import Login from '../pages/LoginPage.vue'
 import ClientHomePage from '../pages/Client/HomePage.vue'
 import NewTransactionPage from '../pages/Client/NewTransactionPage.vue'
+import CreateAccountPage from '../pages/Client/CreateAccountPage.vue'
 
 const routes = [
   {
@@ -23,6 +24,15 @@ const routes = [
     path:'/cliente/nova-transacao',
     name: 'client.transaction',
     component: NewTransactionPage,
+    meta: {
+      requiresAuth: true,
+      role: 'cliente',
+    }
+  },
+  {
+    path:'/cliente/nova-conta',
+    name: 'client.account',
+    component: CreateAccountPage,
     meta: {
       requiresAuth: true,
       role: 'cliente',
