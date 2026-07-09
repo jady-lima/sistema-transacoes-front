@@ -37,14 +37,26 @@
             </p>
         </div>
 
-        <div v-if="user?.is_client" class="bg-white rounded-lg shadow-sm p-5 border border-slate-200">
-            <h3 class="text-lg font-semibold text-gray-700 mb-3">
-                Saldo atual
-            </h3>
+        <div v-if="user?.is_client" class="flex flex-row justify-between bg-white rounded-lg shadow-sm p-5 border border-slate-200">
+            <div class="flex flex-col">
+                <p class="text-sm text-gray-600">
+                    <strong>Conta:</strong> {{ number }}
+                </p>
 
-            <p class="text-3xl font-bold text-green-600">
-                R$ {{ balance }}
-            </p>
+                <p class="text-sm text-gray-600">
+                    <strong>Agência:</strong> {{ agency }}
+                </p>
+            </div>
+
+            <div class="flex flex-col">
+                <h3 class="text-md font-semibold text-gray-700 mb-3">
+                    Saldo atual
+                </h3>
+
+                <p class="text-2xl font-bold text-green-600">
+                    R$ {{ balance }}
+                </p>
+            </div>
         </div>
       </section>
 
@@ -93,12 +105,12 @@
             </h3>
 
             <div class="flex flex-col gap-3">
-                <button v-if="user?.is_client" class="w-full bg-blue-600 text-white text-sm rounded-md p-2 hover:bg-blue-700">
-                    Realizar depósito
-                </button>
-
-                <button v-if="user?.is_client" class="w-full bg-red-600 text-white text-sm rounded-md p-2 hover:bg-red-700">
-                    Fazer transferência
+                <button 
+                    v-if="user?.is_client" 
+                    class="w-full bg-blue-600 text-white text-sm rounded-md p-2 hover:bg-blue-700"
+                    @click="novaTransacao"
+                >
+                    Nova transação
                 </button>
 
                 <button v-if="!user?.is_client" class="w-full bg-green-600 text-white text-sm rounded-md p-2 hover:bg-green-700">
@@ -126,6 +138,8 @@ interface User {
 }
 
 const balance = ref(0)
+const number = ref('')
+const agency = ref('')
 const transactions = ref([])
 const client = ref(null)
 const user = ref<User | null>(null)
@@ -149,6 +163,8 @@ onMounted(async () => {
         client.value = response.client
         balance.value = response.account.balance
         transactions.value = response.transactions
+        number.value = response.account.number
+        agency.value = response.account.agency
     } catch (error) {
         
     }
@@ -177,5 +193,9 @@ function formatDate(date: string) {
         month: '2-digit',
         year: 'numeric',
     })
+}
+
+function novaTransacao() {
+    router.push('/cliente/nova-transacao')
 }
 </script>
