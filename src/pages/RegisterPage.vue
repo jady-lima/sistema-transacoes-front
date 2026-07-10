@@ -33,12 +33,18 @@
         </div>
 
         <div class="flex flex-col w-full max-w-xs">
-            <label>Confirmação Senha:</label>
-            <input 
-                type="password" 
-                v-model="passwordconfirm" 
-                class="border-2 border-slate-500 px-2 py-1 rounded"
+            <label for="password-confirm">Confirmação de senha:</label>
+            <input
+                id="password-confirm"
+                v-model="passwordconfirm"
+                type="password"
+                class="border-2 px-2 py-1 rounded"
+                :class="passwordMismatch? 'border-red-500': 'border-slate-500'"
             >
+
+            <span v-if="passwordMismatch" class="mt-1 text-sm text-red-600">
+                As senhas não coincidem.
+            </span>
         </div>
 
         <p v-if="errorMessage" class="text-sm text-red-600 w-full max-w-xs">
@@ -56,7 +62,7 @@
             <button 
                 type="submit" 
                 class="bg-blue-600 p-2 rounded-md text-sm text-white"
-                :disabled="loading"
+                :disabled="loading || passwordMismatch"
             >
                 <FontAwesomeIcon :icon="faArrowRightToBracket"/>
                 {{ loading ? 'Carregando...' : 'Criar conta' }}
@@ -66,7 +72,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { hashPassword, register } from '../services/authService'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
@@ -82,10 +88,21 @@ const passwordconfirm = ref('')
 const loading = ref(false)
 const errorMessage = ref('')
 
+const passwordMismatch = computed(() => {
+    return (
+        passwordconfirm.value.length > 0 &&
+        password.value !== passwordconfirm.value
+    )
+})
+
 async function handleRegister() {
     try {
         loading.value = true
         errorMessage.value = ''
+
+        if (!password.value || !passwordconfirm.value) {
+            throw new Error('Preencha a senha e a confirmação de senha.')
+        }
 
         if (password.value !== passwordconfirm.value) {
             throw new Error('As senhas não coincidem.')
