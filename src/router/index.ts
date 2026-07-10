@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
 import Login from '../pages/LoginPage.vue'
+import Register from '../pages/RegisterPage.vue'
 import ClientHomePage from '../pages/Client/HomePage.vue'
 import NewTransactionPage from '../pages/Client/NewTransactionPage.vue'
 import CreateAccountPage from '../pages/Client/CreateAccountPage.vue'
@@ -11,6 +12,11 @@ const routes = [
     path: '/',
     name: 'login',
     component: Login,
+  },
+  {
+    path: '/register',
+    name: 'register',
+    component: Register
   },
   {
     path: '/cliente/home',

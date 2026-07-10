@@ -28,7 +28,10 @@
         </p>
 
         <div class="flex flex-row justify-between w-full max-w-xs items-center">
-            <a class="text-sm text-blue-600 hover:underline cursor-pointer">
+            <a 
+                @click="criarConta"    
+                class="text-sm text-blue-600 hover:underline cursor-pointer"
+            >
                 Criar conta
             </a>
 
@@ -47,7 +50,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { login } from '../services/authService'
+import { hashPassword, login } from '../services/authService'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { faArrowRightToBracket } from '@fortawesome/free-solid-svg-icons'
 
@@ -63,9 +66,11 @@ async function handleLogin() {
         loading.value = true
         errorMessage.value = ''
 
+        const encryptedPassword = await hashPassword(password.value)
+
         const response = await login({
             email: email.value,
-            password: password.value
+            password: encryptedPassword
         })
 
         if (response.access_token) {
@@ -95,4 +100,7 @@ async function handleLogin() {
     }
 }
 
+function criarConta() {
+    router.push('/register')
+}
 </script>
