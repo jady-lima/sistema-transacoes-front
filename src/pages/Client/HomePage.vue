@@ -177,9 +177,9 @@ onMounted(async () => {
         agency.value = response.account.agency
     } catch (error) {
         if (error instanceof Error) {
-            console.log(errorMessage.value = error.message)
+            console.log(error.message)
         } else {
-            console.log('Erro inesperado ao buscar dados do usuário.')
+            console.log('Erro inesperado ao buscar dados do admin.')
         }
     }
 })
