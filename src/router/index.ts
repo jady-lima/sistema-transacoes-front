@@ -4,6 +4,7 @@ import Login from '../pages/LoginPage.vue'
 import ClientHomePage from '../pages/Client/HomePage.vue'
 import NewTransactionPage from '../pages/Client/NewTransactionPage.vue'
 import CreateAccountPage from '../pages/Client/CreateAccountPage.vue'
+import AdminHomePage from '../pages/Admin/HomePage.vue'
 
 const routes = [
   {
@@ -37,7 +38,16 @@ const routes = [
       requiresAuth: true,
       role: 'cliente',
     }
-  }
+  },
+  {
+    path: '/admin/home',
+    name: 'admin.home',
+    component: AdminHomePage,
+    meta: {
+      requiresAuth: true,
+      role: 'admin',
+    },
+  },
 ]
 
 const router = createRouter({

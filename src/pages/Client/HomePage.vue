@@ -176,7 +176,11 @@ onMounted(async () => {
         number.value = response.account.number
         agency.value = response.account.agency
     } catch (error) {
-        
+        if (error instanceof Error) {
+            console.log(errorMessage.value = error.message)
+        } else {
+            console.log('Erro inesperado ao buscar dados do usuário.')
+        }
     }
 })
 

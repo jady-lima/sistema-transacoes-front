@@ -79,6 +79,9 @@ async function handleLogin() {
         if (response.user.role === 'cliente') {
             await router.push('/cliente/home')
             return
+        } else if (response.user.role === 'admin') {
+            await router.push('/admin/home')
+            return
         } 
 
     } catch (error) {
