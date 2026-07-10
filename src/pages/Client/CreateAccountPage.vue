@@ -22,7 +22,10 @@
                     Nova conta
                 </h3>
 
-                <div class="flex flex-col gap-4">
+                <form
+                    class="flex flex-col gap-4"
+                    @submit.prevent="addAccount"
+                >
                     <div class="flex flex-col gap-1">
                         <label class="text-sm font-medium text-gray-700">
                             Telefone
@@ -31,7 +34,12 @@
                         <input
                             v-model="phone"
                             type="text"
-                            placeholder="Digite o número da conta"
+                            inputmode="numeric"
+                            pattern="[0-9]{9,11}"
+                            minlength="9"
+                            maxlength="11"
+                            required
+                            placeholder="Digite o telefone"
                             class="border border-slate-300 px-3 py-2 rounded-md text-sm outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                         >
                     </div>
@@ -44,32 +52,39 @@
                         <input
                             v-model="cpf"
                             type="text"
-                            placeholder="Digite a agência"
+                            inputmode="numeric"
+                            pattern="[0-9]{11}"
+                            minlength="11"
+                            maxlength="11"
+                            required
+                            placeholder="Digite o CPF"
                             class="border border-slate-300 px-3 py-2 rounded-md text-sm outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                         >
                     </div>
 
-                    <p v-if="errorMessage" class="text-sm text-red-600 w-full max-w-xs">
+                    <p
+                        v-if="errorMessage"
+                        class="text-sm text-red-600"
+                    >
                         {{ errorMessage }}
                     </p>
 
                     <button
-                        type="button"
+                        type="submit"
                         :disabled="loading"
-                        @click="addAccount"
-                        class="w-full bg-blue-600 text-white text-sm font-medium rounded-md p-2.5 hover:bg-blue-700 transition-colors"
+                        class="w-full bg-blue-600 text-white text-sm font-medium rounded-md p-2.5 hover:bg-blue-700 transition-colors disabled:opacity-50"
                     >
                         {{ loading ? 'Carregando...' : 'Criar conta' }}
                     </button>
 
-                    <button
-                        type="button"
-                        class="text-sm font-medium text-gray-600 hover:text-gray-900"
-                        @click="goBack"
-                    >
-                        Voltar
+                    <button 
+                        type="button" 
+                        class="text-sm font-medium text-gray-600 hover:text-gray-900" 
+                        @click="goBack" 
+                    > 
+                        Voltar 
                     </button>
-                </div>
+                </form>
             </div>
         </section>
     </main>
@@ -80,14 +95,14 @@
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { logout } from '../../services/authService'
-import { getClientHome, addNewAccount } from '../../services/clientService'
+import { addNewAccount } from '../../services/clientService'
 
 interface User {
     id: number
     name: string
     email: string
     role: string
-    is_client: bool
+    is_client: boolean
 }
 
 const user = ref<User | null>(null)

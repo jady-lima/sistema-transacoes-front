@@ -144,7 +144,7 @@ interface User {
     name: string
     email: string
     role: string
-    is_client: bool
+    is_client: boolean
 }
 
 const balance = ref(0)

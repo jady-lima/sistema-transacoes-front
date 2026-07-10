@@ -110,14 +110,14 @@
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { logout } from '../../services/authService'
-import { getClientHome, addNewTransaction } from '../../services/clientService'
+import { addNewTransaction } from '../../services/clientService'
 
 interface User {
     id: number
     name: string
     email: string
     role: string
-    is_client: bool
+    is_client: boolean
 }
 
 const user = ref<User | null>(null)

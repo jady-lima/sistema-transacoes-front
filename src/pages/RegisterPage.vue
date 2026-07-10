@@ -28,6 +28,7 @@
             <input 
                 type="password" 
                 v-model="password" 
+                minlength="8"
                 class="border-2 border-slate-500 px-2 py-1 rounded"
             >
         </div>
