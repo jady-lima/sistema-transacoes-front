@@ -23,9 +23,9 @@
             >
         </div>
 
-        <p v-if="errorMessage" class="text-sm text-red-600 w-full max-w-xs">
+        <BaseAlert v-if="errorMessage" variant="error">
             {{ errorMessage }}
-        </p>
+        </BaseAlert>
 
         <div class="flex flex-row justify-between w-full max-w-xs items-center">
             <a 
@@ -52,6 +52,7 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { hashPassword, login } from '../services/authService'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
+import BaseAlert from '../components/ui/BaseAlert.vue'
 import { faArrowRightToBracket } from '@fortawesome/free-solid-svg-icons'
 
 const router = useRouter()

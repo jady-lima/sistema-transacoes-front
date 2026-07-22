@@ -1,179 +1,194 @@
 <template>
-  <div class="min-h-screen bg-slate-100">
-    <header class="flex justify-between items-center p-6 bg-white border-b-2 border-slate-200">
-        <div class="flex items-center gap-4">
-            <h2 class="text-2xl font-semibold text-gray-500">
-                HomePage
-            </h2>
-        </div>
-
-        <button
-            class="text-sm font-medium text-red-600 hover:text-red-800"
-            @click="handleLogout"
-        >
-            Sair
-        </button>
-    </header>
-
-    <main class="p-6 flex justify-center items-center">
+    <AuthenticatedLayout>
         <section class="w-full max-w-md">
-            <div class="w-full max-w-md bg-white rounded-lg shadow-sm border border-slate-200 p-6">
-                <h3 class="text-lg flex justify-center items-center font-semibold text-gray-700 mb-4">
-                    Nova transação
-                </h3>
+            <form @submit.prevent="submitTransaction" class="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+                <h1 class="mb-2 text-center text-xl font-semibold text-gray-700">
+                    Nova operação
+                </h1>
 
-                <div class="flex flex-col gap-4">
+                <p class="mb-6 text-center text-sm text-gray-500">
+                    {{ operationDescription }}
+                </p>
+
+                <div class="flex flex-col gap-5">
                     <div class="flex flex-col gap-1">
-                        <label class="text-sm font-medium text-gray-700">
-                            Conta
+                        <label for="operation" class="text-sm font-medium text-gray-700">
+                            Operação
                         </label>
 
-                        <input
-                            v-model="number"
-                            type="text"
-                            placeholder="Digite o número da conta"
-                            class="border border-slate-300 px-3 py-2 rounded-md text-sm outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
-                        >
+                        <select id="operation" v-model="operation" class="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                            <option value="deposit"> Depósito </option>
+                            <option value="withdrawal"> Saque </option>
+                            <option value="transfer"> Transferência</option>
+                        </select>
                     </div>
 
-                    <div class="flex flex-col gap-1">
-                        <label class="text-sm font-medium text-gray-700">
-                            Agência
-                        </label>
+                    <template v-if="operation === 'transfer'">
+                        <div class="flex flex-col gap-1">
+                            <label for="destination-account" class="text-sm font-medium text-gray-700">
+                                Conta de destino
+                            </label>
 
-                        <input
-                            v-model="agency"
-                            type="text"
-                            placeholder="Digite a agência"
-                            class="border border-slate-300 px-3 py-2 rounded-md text-sm outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
-                        >
-                    </div>
+                            <input
+                                id="destination-account"
+                                v-model.trim="destinationAccountNumber"
+                                type="text"
+                                autocomplete="off"
+                                placeholder="Digite o número da conta"
+                                class="rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                            >
+                        </div>
+
+                        <div class="flex flex-col gap-1">
+                            <label for="destination-agency" class="text-sm font-medium text-gray-700">
+                                Agência de destino
+                            </label>
+
+                            <input
+                                id="destination-agency"
+                                v-model.trim="destinationAgency"
+                                type="text"
+                                autocomplete="off"
+                                placeholder="Ex.: 0001"
+                                class="rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                            >
+                        </div>
+                    </template>
 
                     <div class="flex flex-col gap-1">
-                        <label class="text-sm font-medium text-gray-700">
+                        <label for="amount" class="text-sm font-medium text-gray-700">
                             Valor
                         </label>
 
                         <input
-                            v-model="amount"
-                            type="number"
-                            min="0"
-                            step="0.01"
-                            placeholder="R$ 0,00"
-                            class="border border-slate-300 px-3 py-2 rounded-md text-sm outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                            id="amount"
+                            v-model.trim="amount"
+                            type="text"
+                            inputmode="decimal"
+                            autocomplete="off"
+                            placeholder="Ex.: 100,00"
+                            class="rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                         >
+
+                        <span class="text-xs text-gray-500">
+                            Informe um valor maior que zero, com até duas casas decimais.
+                        </span>
                     </div>
 
-                    <div class="flex flex-col gap-1">
-                        <label class="text-sm font-medium text-gray-700">
-                            Tipo de transação
-                        </label>
-
-                        <select
-                            v-model="type"
-                            class="border border-slate-300 px-3 py-2 rounded-md text-sm bg-white outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
-                        >
-                            <option value="" disabled>Selecione o tipo</option>
-                            <option value="credit">Crédito</option>
-                            <option value="debit">Débito</option>
-                        </select>
-                    </div>
-
-                    <p v-if="errorMessage" class="text-sm text-red-600 w-full max-w-xs">
+                    <BaseAlert v-if="errorMessage" variant="error">
                         {{ errorMessage }}
-                    </p>
+                    </BaseAlert>
 
-                    <button
-                        type="button"
-                        :disabled="loading"
-                        @click="addTransaction"
-                        class="w-full bg-blue-600 text-white text-sm font-medium rounded-md p-2.5 hover:bg-blue-700 transition-colors"
-                    >
-                        {{ loading ? 'Carregando...' : 'Efetuar transação' }}
+                    <button type="submit" :disabled="loading" class="w-full rounded-md bg-blue-600 p-2.5 text-sm font-medium text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50">
+                        {{ loading ? 'Processando...' : submitLabel }}
                     </button>
 
-                    <button
-                        type="button"
-                        class="text-sm font-medium text-gray-600 hover:text-gray-900"
-                        @click="goBack"
-                    >
+                    <button @click="goBack" type="button" class="text-sm font-medium text-gray-600 hover:text-gray-900">
                         Voltar
                     </button>
                 </div>
-            </div>
+            </form>
         </section>
-    </main>
-  </div>
+    </AuthenticatedLayout> 
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
-import { logout } from '../../services/authService'
-import { addNewTransaction } from '../../services/clientService'
+import { computed, ref } from 'vue'
+import { useRoute, useRouter} from 'vue-router'
+import AuthenticatedLayout from '../../components/layout/AuthenticatedLayout.vue'
+import BaseAlert from '../../components/ui/BaseAlert.vue'
+import { createDeposit, createTransfer, createWithdrawal, type TransactionOperation } from '../../services/clientService'
 
-interface User {
-    id: number
-    name: string
-    email: string
-    role: string
-    is_client: boolean
-}
-
-const user = ref<User | null>(null)
+const route = useRoute()
 const router = useRouter()
 
-const number = ref('')
-const agency = ref('')
-const type = ref('')
+const allowedOperations: TransactionOperation[] = ['deposit', 'withdrawal', 'transfer']
+const requestedOperation = Array.isArray(route.query.operation) ? route.query.operation[0]: route.query.operation
+const initialOperation = allowedOperations.includes(requestedOperation as TransactionOperation) ? requestedOperation as TransactionOperation: 'transfer'
+const operation = ref<TransactionOperation>(initialOperation)
+
 const amount = ref('')
+const destinationAccountNumber = ref('')
+const destinationAgency = ref('')
+
 const loading = ref(false)
 const errorMessage = ref('')
 
-onMounted(() => {
-    const userStorage = localStorage.getItem('user')
-    console.log(userStorage)
-
-    if (userStorage) {
-        user.value = JSON.parse(userStorage)
+const submitLabel = computed(() => {
+    const labels: Record<TransactionOperation, string> = {
+        deposit: 'Realizar depósito',
+        withdrawal: 'Realizar saque',
+        transfer: 'Realizar transferência',
     }
+
+    return labels[operation.value]
 })
 
-async function handleLogout() {
-    try {
-        await logout()
-
-        router.push('/')
-    } catch (error) {
-        console.error('Erro ao sair:', error)
-
-        localStorage.removeItem('token')
-        localStorage.removeItem('user')
-
-        router.push('/')
+const operationDescription = computed(() => {
+    const descriptions: Record<TransactionOperation, string> = {
+        deposit: 'Adicione saldo à sua conta.',
+        withdrawal: 'Retire um valor disponível da sua conta.',
+        transfer: 'Envie saldo para outra conta existente.',
     }
+
+    return descriptions[operation.value]
+})
+
+function normalizeAmount(value: string): string {
+    return value.trim().replace(/\s/g, '').replace(',', '.')
 }
 
-async function addTransaction() {
+function isPositiveMoney(value: string): boolean {
+    const moneyPattern = /^\d{1,12}(?:\.\d{1,2})?$/
+
+    if (!moneyPattern.test(value)) {
+        return false
+    }
+
+    const [integerPart, decimalPart = ''] =value.split('.')
+    const integerIsZero = /^0+$/.test(integerPart)
+    const decimalIsZero = /^0*$/.test(decimalPart)
+
+    return !(integerIsZero && decimalIsZero)
+}
+
+async function submitTransaction() {
+    errorMessage.value = ''
+
+    const normalizedAmount = normalizeAmount(amount.value,)
+
+    if (!isPositiveMoney(normalizedAmount)) {
+        errorMessage.value = 'Informe um valor válido e maior que zero.'
+        return
+    }
+
+    if (operation.value === 'transfer' && (!destinationAccountNumber.value || !destinationAgency.value)) {
+        errorMessage.value = 'Informe a conta e a agência de destino.'
+        return
+    }
+
     try {
         loading.value = true
-        errorMessage.value = ''
 
-        const response = await addNewTransaction({
-            number: number.value,
-            agency: agency.value,
-            amount: Number(amount.value),
-            type: type.value
-        })
-
-        router.push('/cliente/home')
-
-    } catch (error) {
-        if (error instanceof Error) {
-            errorMessage.value = error.message
-        } else {
-            errorMessage.value = 'Erro inesperado ao realizar transação.'
+        if (operation.value === 'deposit') {
+            await createDeposit({amount: normalizedAmount})
         }
+
+        if (operation.value === 'withdrawal') {
+            await createWithdrawal({amount: normalizedAmount})
+        }
+
+        if (operation.value === 'transfer') {
+            await createTransfer({
+                destination_account_number: destinationAccountNumber.value,
+                destination_agency:destinationAgency.value,
+                amount: normalizedAmount,
+            })
+        }
+
+        await router.push({name: 'client.home'})
+    } catch (error) {
+        errorMessage.value = error instanceof Error ? error.message: 'Erro inesperado ao realizar a operação.'
     } finally {
         loading.value = false
     }
